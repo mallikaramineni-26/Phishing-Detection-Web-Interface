@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Page title -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phishing Website Detection System</title>
+    <!-- Link to external CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <!-- Left side: Heading and subtitle -->
+        <div class="left-panel">
+            <h1>Phishing Website Detection System</h1>
+            <p class="subtitle">Enter a URL below to check if it's safe or potentially phishing.</p>
+        </div>
+
+        <!-- Right side: Card with form and results -->
+        <div class="right-panel">
+            <div class="card">
+                <!-- Project description section -->
+                <div class="description">
+                    <p><strong>What is Phishing?</strong> Phishing is a cyber attack where attackers trick users into revealing sensitive information by pretending to be trustworthy entities.</p>
+                    <p><strong>What This System Does:</strong> This tool uses machine learning to analyze URLs and detect if they are phishing or legitimate websites.</p>
+                    <p><strong>How to Use:</strong> Enter a URL in the box below and click "Check URL" to get a prediction with confidence score.</p>
+                </div>
+
+                <!-- Model accuracy display -->
+                <p class="accuracy">Model Accuracy: {% if accuracy != "Not available" %}{{ "%.2f"|format(accuracy * 100) }}%{% else %}{{ accuracy }}{% endif %}</p>
+
+                <!-- Flash messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="flash {{ category }}">{{ message }}</div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <!-- Form for URL input -->
+                <form action="/predict" method="post">
+                    <!-- Input box for URL -->
+                    <input type="text" name="url" placeholder="Enter a URL to check (e.g., https://example.com)" required>
+                    <!-- Submit button -->
+                    <button type="submit">Check URL</button>
+                </form>
+
+                <!-- Display prediction result if available -->
+                {% if prediction %}
+                    <div class="result {{ 'phishing' if 'Phishing' in prediction else 'legitimate' }}">
+                        <h3>Scan Result</h3>
+                        <p><strong>URL Checked:</strong> {{ url }}</p>
+                        <p><strong>Prediction:</strong> {{ prediction }}</p>
+                        <p><strong>Confidence:</strong> {{ confidence }}</p>
+                        <p><strong>Message:</strong> {{ message }}</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</body>
+</html>
